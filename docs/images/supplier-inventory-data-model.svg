@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="451" viewBox="0 0 880 451" role="img" aria-labelledby="title desc">
+<title id="title">Supplier records and inventory</title><desc id="desc">Solid connectors are declared foreign keys. A delivery references its supplier by ID. The service finds inventory by matching the delivery type to a unique storage type. Manager profiles reference user accounts.</desc>
+<rect x="0" y="0" width="880" height="451" rx="0" fill="#f7f9fb" stroke="none"/>
+<text x="30" y="43" font-family="Helvetica, Arial, sans-serif" font-size="27" font-weight="700" text-anchor="start" fill="#172e42">Supplier records and inventory</text>
+<rect x="26" y="90" width="202" height="105" rx="8" fill="#ffffff" stroke="#9dafb7"/>
+<rect x="26" y="90" width="202" height="37" rx="6" fill="#254d56" stroke="none"/>
+<text x="39" y="115" font-family="Menlo, monospace" font-size="18" font-weight="600" text-anchor="start" fill="#ffffff">supplier</text>
+<text x="39" y="154" font-family="Menlo, monospace" font-size="14" font-weight="400" text-anchor="start" fill="#172e42">id  PK</text>
+<text x="39" y="175" font-family="Menlo, monospace" font-size="14" font-weight="400" text-anchor="start" fill="#172e42">isExist</text>
+<rect x="327" y="90" width="219" height="105" rx="8" fill="#ffffff" stroke="#9dafb7"/>
+<rect x="327" y="90" width="219" height="37" rx="6" fill="#254d56" stroke="none"/>
+<text x="340" y="115" font-family="Menlo, monospace" font-size="18" font-weight="600" text-anchor="start" fill="#ffffff">supply_record</text>
+<text x="340" y="154" font-family="Menlo, monospace" font-size="14" font-weight="400" text-anchor="start" fill="#172e42">id  PK, supplier_id</text>
+<text x="340" y="175" font-family="Menlo, monospace" font-size="14" font-weight="400" text-anchor="start" fill="#172e42">type, amount, unit_prize</text>
+<rect x="657" y="90" width="195" height="105" rx="8" fill="#ffffff" stroke="#9dafb7"/>
+<rect x="657" y="90" width="195" height="37" rx="6" fill="#254d56" stroke="none"/>
+<text x="670" y="115" font-family="Menlo, monospace" font-size="18" font-weight="600" text-anchor="start" fill="#ffffff">storage</text>
+<text x="670" y="154" font-family="Menlo, monospace" font-size="14" font-weight="400" text-anchor="start" fill="#172e42">id  PK, type  UNIQUE</text>
+<text x="670" y="175" font-family="Menlo, monospace" font-size="14" font-weight="400" text-anchor="start" fill="#172e42">stock_amount, unit</text>
+<line x1="327" y1="144" x2="230" y2="144" stroke="#537182" stroke-width="2"/>
+<polygon fill="#537182" points="230.0,144.0 239.0,148.0 239.0,140.0"/>
+<text x="278" y="131" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="500" text-anchor="middle" fill="#172e42">supplier_id</text>
+<line x1="546" y1="144" x2="655" y2="144" stroke="#796222" stroke-width="2" stroke-dasharray="5 5"/>
+<polygon fill="#796222" points="655.0,144.0 646.0,140.0 646.0,148.0"/>
+<text x="602" y="131" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="middle" fill="#172e42">type</text>
+<rect x="26" y="251" width="202" height="105" rx="8" fill="#ffffff" stroke="#9dafb7"/>
+<rect x="26" y="251" width="202" height="37" rx="6" fill="#254d56" stroke="none"/>
+<text x="39" y="276" font-family="Menlo, monospace" font-size="18" font-weight="600" text-anchor="start" fill="#ffffff">user</text>
+<text x="39" y="315" font-family="Menlo, monospace" font-size="14" font-weight="400" text-anchor="start" fill="#172e42">id  PK</text>
+<text x="39" y="336" font-family="Menlo, monospace" font-size="14" font-weight="400" text-anchor="start" fill="#172e42">email  UNIQUE</text>
+<rect x="327" y="251" width="219" height="105" rx="8" fill="#ffffff" stroke="#9dafb7"/>
+<rect x="327" y="251" width="219" height="37" rx="6" fill="#254d56" stroke="none"/>
+<text x="340" y="276" font-family="Menlo, monospace" font-size="18" font-weight="600" text-anchor="start" fill="#ffffff">manager</text>
+<text x="340" y="315" font-family="Menlo, monospace" font-size="14" font-weight="400" text-anchor="start" fill="#172e42">id  PK, user_id</text>
+<text x="340" y="336" font-family="Menlo, monospace" font-size="14" font-weight="400" text-anchor="start" fill="#172e42">join_date</text>
+<line x1="327" y1="306" x2="230" y2="306" stroke="#537182" stroke-width="2"/>
+<polygon fill="#537182" points="230.0,306.0 239.0,310.0 239.0,302.0"/>
+<text x="278" y="293" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="500" text-anchor="middle" fill="#172e42">user_id</text>
+<line x1="35" y1="408" x2="77" y2="408" stroke="#537182" stroke-width="2"/>
+<text x="89" y="413" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#172e42">Foreign key in the SQL schema</text>
+<line x1="400" y1="408" x2="442" y2="408" stroke="#796222" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="454" y="413" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#172e42">Type lookup in the application</text>
+</svg>

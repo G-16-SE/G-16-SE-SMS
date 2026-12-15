@@ -1,8 +1,29 @@
 # Supplier Management System API
 
-This Express service keeps supplier deliveries and inventory in a MySQL database. When a manager records a delivery, the service looks up the supplier and stock type, adds a supply record, and updates the quantity on hand. The two writes share a database transaction.
+Receiving a delivery changes both the supplier’s delivery history and the store’s inventory. This Express and MySQL service keeps a delivery history alongside the current inventory. Its central operation records a delivery against an existing supplier and goods type, then writes the new stock balance in the same database transaction.
 
-![A signed-in client submits a delivery through Express. The database service writes the delivery and stock update in one MySQL transaction.](docs/images/supply-record-workflow.svg)
+[Data model](#data-model) · [Delivery transaction](#recording-a-delivery) · [Local setup](#set-up-a-local-instance) · [Verify the sample database](#verify-the-sample-database)
+
+## Data model
+
+![Five application tables, distinguishing SQL foreign keys from the application-level lookup between delivery and inventory](docs/images/supplier-inventory-data-model.svg)
+
+| Table | What one row represents | How the API uses it |
+| --- | --- | --- |
+| `supplier` | A supplier and its contact details | Looks up the supplier before accepting a delivery. |
+| `supply_record` | One delivery with supplier ID, type, quantity, unit price and received date | Preserves the delivery history for a supplier. |
+| `storage` | The current balance, unit and price for one unique goods type | Supplies the current stock level and receives the updated balance. |
+| `user` and `manager` | A login account and a manager profile | The profile references the account’s ID. The login and profile routes read different tables. |
+
+The database enforces foreign keys from `supply_record.supplier_id` to `supplier.id` and from `manager.user_id` to `user.id`. Goods are linked differently. The delivery stores a type string, and the application looks it up against the unique `storage.type` column. This is why a new stock type must exist before its first delivery can be recorded. [SQL schema](dbSql/db.sql) · [Storage queries](api/services/database/Storage.js)
+
+## Recording a delivery
+
+1. A signed-in client submits `POST /supplyRecord/create` with `sup_ID`, `type`, `amount`, `received_date` and `unit_prize`. The historical spelling of the price field is part of both the API and the schema.
+2. The controller validates the incoming fields and reads the supplier and storage rows. An unknown supplier or type returns HTTP 400 before the write.
+3. For an existing type, the controller calculates the next stock balance. The database service inserts the delivery and updates the storage balance and last-refilled date. Its transaction helper attempts a rollback if either SQL statement fails. Successful creation returns HTTP 201. [Controller](api/controllers/supplyRecord.js) · [Delivery queries](api/services/database/SupplyRecord.js) · [Transaction helper](api/services/database/DB.js)
+
+The transaction covers the two writes. The balance lookup and calculation happen earlier in the controller, so simultaneous deliveries of the same type can race on the starting balance. The validator accepts numeric strings, and the controller adds the submitted quantity to the stored integer using JavaScript `+`. Check the persisted quantity before relying on a delivery total. [Request validation](api/validation/user_inputs.js) · [Request flow diagram](docs/images/supply-record-workflow.svg)
 
 ## Set up a local instance
 
@@ -37,25 +58,34 @@ NODE_PATH="$runtime_dir/node_modules" node server.js
 
 This fallback resolves the remaining version ranges from the manifest. The server attempts a database connection at startup and closes its listener if the connection fails.
 
-## Use the API
+## Verify the sample database
 
-| Route family | Operations |
-| --- | --- |
-| `/user` and `/manager` | Sign in and out, manage accounts, read or update a manager profile |
-| `/supplier` | Create, find, edit or remove suppliers |
-| `/storage` and `/good` | Maintain stock types and quantities, list goods and their types |
-| `/supplyRecord` | Record deliveries, list a supplier’s history, edit or remove records |
+On a freshly imported copy of `dbSql/db.sql`, this read-only query checks whether each delivery resolves through both links in the data model.
 
-Sign in with `POST /user/login` using a local test account’s `email` and `password`. Keep the access and refresh cookies returned by the API for protected requests. The browser configuration expects the frontend at `http://localhost:3000` and sends secure, HTTP-only cookies. The browser client is a separate project.
-
-For a delivery, `POST /supplyRecord/create` expects an existing supplier (`sup_ID`), an existing stock `type`, an `amount`, a `received_date` and the unit price under its original API spelling, `unit_prize`. A successful insert returns HTTP 201. [Route definitions](api/routes) · [Request validation](api/validation/user_inputs.js) · [Delivery controller](api/controllers/supplyRecord.js) · [Database writes](api/services/database/SupplyRecord.js)
-
-## Verify a local setup
-
-There is no automated test script in the package manifest. With the API running on its default port, this read-only check should return HTTP 401 before login.
-
-```sh
-curl -i http://localhost:8087/good/alltypes
+```sql
+SELECT COUNT(*) AS delivery_rows,
+       COUNT(s.id) AS matched_suppliers,
+       COUNT(g.id) AS matched_stock_types
+FROM supply_record AS r
+LEFT JOIN supplier AS s ON s.id = r.supplier_id
+LEFT JOIN storage AS g ON g.type = r.type;
 ```
 
-After signing in, the same route with valid cookies returns available stock types in the `data` field. Treat this as a local demonstration with disposable accounts and records. The repository includes sample data and historical environment settings. [Package metadata](package.json)
+| delivery_rows | matched_suppliers | matched_stock_types |
+| ---: | ---: | ---: |
+| 5 | 5 | 5 |
+
+Those counts were reproduced after importing the bundled dump into MySQL 8.0.33. The query checks that the historical delivery types can be joined to inventory. Starting stock and subsequent adjustments would also be needed to reconcile the quantities.
+
+## HTTP interface
+
+| Task | Endpoint | Expected behavior |
+| --- | --- | --- |
+| Sign in | `POST /user/login` | A valid local account receives access and refresh cookies. |
+| List goods types | `GET /good/alltypes` | A protected read. Before login it returns 401. With valid cookies it returns 201 and an array in `data`. |
+| Inspect a supplier’s deliveries | `GET /supplyRecord/single/:supId` | Retrieves delivery records associated with the supplier ID. |
+| Inspect stock | `GET /storage/all` | Returns inventory through the storage controller. |
+
+For a read-only smoke test, run `curl -i http://localhost:8087/good/alltypes`. Against the bundled database, the same request in a signed-in session returned six stock types. The Express service expects requests from a separate browser client at `http://localhost:3000`. Session cookies are secure and HTTP-only.
+
+The package has no automated test script. Use disposable local records for write testing. The repository contains historical environment settings and sample account data. The package manifest declares the ISC license. [Route definitions](api/routes) · [Package manifest](package.json)
